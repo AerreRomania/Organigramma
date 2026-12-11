@@ -1,0 +1,13 @@
+# Excel lock / temp
+~$*
+*.tmp
+
+# Local extract scratch
+_xlsx_extract/
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/

@@ -8,12 +8,12 @@ window.ORG_DATA = {
   company: "Egitto",
   subtitle: "Struttura organizzativa produttiva",
   note: 'Il conteggio è senza reparto "Sartoria".',
-  total: 385,
+  total: 395,
   departments: [
     {
       id: "tessitura",
       name: "Tessitura",
-      headcount: 108,
+      headcount: 118,
       accent: "#1a6b5c",
       meta: { retelinee: 140, squadre: ["Squadra 1", "Squadra 2"] },
       description:
@@ -25,14 +25,12 @@ window.ORG_DATA = {
           children: [
             {
               role: "Capi turno",
-              code: "C",
               count: 4,
               note: "Con Responsabile",
               squadre: { s1: 1, s2: 1, resp: 2 },
             },
             {
               role: "Capi squadra",
-              code: "C",
               count: 8,
               squadre: { s1: 4, s2: 4 },
             },
@@ -44,35 +42,30 @@ window.ORG_DATA = {
           children: [
             {
               role: "Programm. Macchine",
-              code: "G",
               count: 3,
               squadre: { s1: 1, s2: 1, resp: 1 },
             },
             {
               role: "Magazziniere Filato",
-              code: "G",
               count: 4,
               squadre: { s1: 1, s2: 2, resp: 1 },
             },
-            { role: "Roccatura", code: "T", count: 4, squadre: { s1: 2, s2: 2 } },
-            { role: "Sfilo teli", code: "G", count: 2, squadre: { s1: 1, s2: 1 } },
+            { role: "Roccatura", count: 4, squadre: { s1: 2, s2: 2 } },
+            { role: "Sfilo teli", count: 2, squadre: { s1: 1, s2: 1 } },
             {
               role: "Schede tess / campionario",
-              code: "G",
               count: 2,
               squadre: { s1: 1, resp: 1 },
             },
             {
               role: "Programm. Shima",
-              code: "G",
               count: 9,
               squadre: { s1: 4, s2: 4, resp: 1 },
             },
             {
               role: "Turnisti",
-              code: "C",
-              count: 38,
-              squadre: { s1: 19, s2: 19 },
+              count: 48,
+              squadre: { s1: 24, s2: 24 },
             },
           ],
         },
@@ -82,25 +75,21 @@ window.ORG_DATA = {
           children: [
             {
               role: "Controllo Qualità",
-              code: "T",
               count: 8,
               squadre: { s1: 3, s2: 3, resp: 2 },
             },
             {
               role: "Controllo tavolo",
-              code: "G",
               count: 2,
               squadre: { s1: 1, s2: 1 },
             },
             {
               role: "Rammendo",
-              code: "G",
               count: 8,
               squadre: { s1: 3, s2: 4, resp: 1 },
             },
             {
               role: "Pacchi",
-              code: "G",
               count: 3,
               squadre: { s1: 1, s2: 1, resp: 1 },
             },
@@ -112,19 +101,13 @@ window.ORG_DATA = {
           children: [
             {
               role: "Meccanico",
-              code: "G/T",
               count: 9,
               squadre: { s1: 3, s2: 3, resp: 3 },
             },
             {
               role: "Pulitore",
-              code: "G",
               count: 3,
               squadre: { s1: 2, s2: 1, resp: 1 },
-              people: [
-                { name: "Aleksandar Tanasijević", squadra: "Squadra 1" },
-                { name: "Borivoje Zdravković", squadra: "Squadra 2" },
-              ],
             },
             { role: "Pulizie ordinarie", count: 1 },
           ],

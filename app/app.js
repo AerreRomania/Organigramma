@@ -221,7 +221,6 @@
           <h4 class="role-name">${escapeHtml(role.role)}</h4>
           ${count}
         </div>
-        ${role.code ? `<span class="role-code">${escapeHtml(role.code)}</span>` : ""}
         ${role.note ? `<p class="group-note">${escapeHtml(role.note)}</p>` : ""}
         ${people ? `<ul class="role-people">${people}</ul>` : ""}
         ${phases ? `<ul class="phases mansioni-col" aria-label="Mansioni">${phases}</ul>` : ""}

@@ -783,16 +783,6 @@ body::before {
   font-weight: 700;
 }
 
-.role-code {
-  display: inline-block;
-  margin-top: 8px;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--accent);
-}
-
 .role-people {
   margin: 10px 0 0;
   padding: 0;

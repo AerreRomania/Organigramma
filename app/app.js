@@ -2,23 +2,38 @@
   const data = window.ORG_DATA;
   const maxHeadcount = Math.max(...data.departments.map((d) => d.headcount));
 
+  const HIRING_STORAGE_KEY = "organigramma-egitto-hiring-plan";
+  const WEEKDAY_SHORT = ["Dom", "Lun", "Mar", "Mer", "Gio", "Ven", "Sab"];
+
   const els = {
-    siteTitle: document.getElementById("siteEgitoTitle"),
+    siteTitle: document.getElementById("siteEgittoTitle"),
     brandSub: document.getElementById("brandSub"),
     statTotal: document.getElementById("statTotal"),
     statDepts: document.getElementById("statDepts"),
     overviewView: document.getElementById("overviewView"),
     departmentsView: document.getElementById("departmentsView"),
+    hiringView: document.getElementById("hiringView"),
+    hiringGrid: document.getElementById("hiringGrid"),
+    hiringSummary: document.getElementById("hiringSummary"),
+    hiringMonthInput: document.getElementById("hiringMonthInput"),
+    hiringPrevMonth: document.getElementById("hiringPrevMonth"),
+    hiringNextMonth: document.getElementById("hiringNextMonth"),
     deptGrid: document.getElementById("deptGrid"),
     detailPanel: document.getElementById("detailPanel"),
     searchInput: document.getElementById("searchInput"),
     btnOverview: document.getElementById("btnOverview"),
     btnDepartments: document.getElementById("btnDepartments"),
+    btnHiring: document.getElementById("btnHiring"),
   };
 
   let activeDeptId = data.departments[0].id;
   let view = "overview";
   let query = "";
+  const now = new Date();
+  let hiringYear = now.getFullYear();
+  let hiringMonth = now.getMonth(); // 0-based
+  let hiringPlan = loadHiringPlan();
+  let hiringInitialized = false;
 
   function escapeHtml(str) {
     return String(str)
@@ -156,10 +171,19 @@
       .join("");
 
     const phasesArr = role.phases || [];
-    const phases = phasesArr
-      .map((p) => {
-        const label = typeof p === "string" ? p : `${p.role}${p.count > 1 ? ` ×${p.count}` : ""}`;
-        return `<span class="phase-chip">${escapeHtml(label)}</span>`;
+    // Collapse same mansione into one row with × N (never expand duplicates).
+    const mansioneRows = [];
+    for (const p of phasesArr) {
+      const name = typeof p === "string" ? p : p.role;
+      const n = typeof p === "string" ? 1 : Math.max(1, Number(p.count) || 1);
+      const prev = mansioneRows[mansioneRows.length - 1];
+      if (prev && prev.name === name) prev.count += n;
+      else mansioneRows.push({ name, count: n });
+    }
+    const phases = mansioneRows
+      .map((row) => {
+        const label = row.count > 1 ? `${row.name} × ${row.count}` : row.name;
+        return `<li class="phase-chip mansione-row">${escapeHtml(label)}</li>`;
       })
       .join("");
 
@@ -183,15 +207,24 @@
       }
     }
 
+    const cardClass = [
+      "role-card",
+      role.level === "lead" ? "lead" : "",
+      mansioneRows.length ? "has-mansioni" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     return `
-      <article class="role-card ${role.level === "lead" ? "lead" : ""}">
+      <article class="${cardClass}">
         <div class="role-top">
           <h4 class="role-name">${escapeHtml(role.role)}</h4>
           ${count}
         </div>
         ${role.code ? `<span class="role-code">${escapeHtml(role.code)}</span>` : ""}
+        ${role.note ? `<p class="group-note">${escapeHtml(role.note)}</p>` : ""}
         ${people ? `<ul class="role-people">${people}</ul>` : ""}
-        ${phases ? `<div class="phases">${phases}</div>` : ""}
+        ${phases ? `<ul class="phases mansioni-col" aria-label="Mansioni">${phases}</ul>` : ""}
         ${lines ? `<div class="lines-row">${lines}</div>` : ""}
       </article>`;
   }
@@ -204,6 +237,7 @@
     }
 
     els.detailPanel.classList.remove("hidden");
+    els.detailPanel.dataset.dept = dept.id;
     els.detailPanel.style.setProperty("--dept-accent", dept.accent);
 
     const metaExtras = [];
@@ -276,14 +310,190 @@
     `;
   }
 
+  function loadHiringPlan() {
+    try {
+      const raw = localStorage.getItem(HIRING_STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveHiringPlan() {
+    try {
+      localStorage.setItem(HIRING_STORAGE_KEY, JSON.stringify(hiringPlan));
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  function toIsoDate(year, monthIndex, day) {
+    const m = String(monthIndex + 1).padStart(2, "0");
+    const d = String(day).padStart(2, "0");
+    return `${year}-${m}-${d}`;
+  }
+
+  function monthValue(year, monthIndex) {
+    return `${year}-${String(monthIndex + 1).padStart(2, "0")}`;
+  }
+
+  function parseNonNegInt(value) {
+    if (value === "" || value == null) return 0;
+    const n = Number.parseInt(String(value), 10);
+    return Number.isFinite(n) && n > 0 ? n : 0;
+  }
+
+  function getDayEntry(iso) {
+    const entry = hiringPlan[iso];
+    if (!entry || typeof entry !== "object") return { needed: 0, hired: 0 };
+    return {
+      needed: parseNonNegInt(entry.needed),
+      hired: parseNonNegInt(entry.hired),
+    };
+  }
+
+  function setDayField(iso, field, rawValue) {
+    const next = parseNonNegInt(rawValue);
+    const current = getDayEntry(iso);
+    current[field] = next;
+    if (!current.needed && !current.hired) {
+      delete hiringPlan[iso];
+    } else {
+      hiringPlan[iso] = current;
+    }
+    saveHiringPlan();
+    updateHiringSummary();
+    const cell = els.hiringGrid?.querySelector(`[data-date="${iso}"]`);
+    if (cell) {
+      cell.classList.toggle("has-data", Boolean(hiringPlan[iso]));
+    }
+  }
+
+  function shiftHiringMonth(delta) {
+    const d = new Date(hiringYear, hiringMonth + delta, 1);
+    hiringYear = d.getFullYear();
+    hiringMonth = d.getMonth();
+    renderHiringCalendar();
+  }
+
+  function updateHiringSummary() {
+    if (!els.hiringSummary) return;
+    const daysInMonth = new Date(hiringYear, hiringMonth + 1, 0).getDate();
+    let needed = 0;
+    let hired = 0;
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const entry = getDayEntry(toIsoDate(hiringYear, hiringMonth, day));
+      needed += entry.needed;
+      hired += entry.hired;
+    }
+    const gap = Math.max(0, needed - hired);
+    els.hiringSummary.innerHTML = `
+      <div class="hiring-summary-chip">
+        <span>Da assumere</span>
+        <strong>${needed}</strong>
+      </div>
+      <div class="hiring-summary-chip">
+        <span>Assunti</span>
+        <strong>${hired}</strong>
+      </div>
+      <div class="hiring-summary-chip gap">
+        <span>Scarto</span>
+        <strong>${gap}</strong>
+      </div>`;
+  }
+
+  function renderHiringCalendar() {
+    if (!els.hiringGrid || !els.hiringMonthInput) return;
+
+    els.hiringMonthInput.value = monthValue(hiringYear, hiringMonth);
+
+    const firstDow = new Date(hiringYear, hiringMonth, 1).getDay(); // 0=Sun
+    const mondayOffset = (firstDow + 6) % 7; // Monday-first grid
+    const daysInMonth = new Date(hiringYear, hiringMonth + 1, 0).getDate();
+    const todayIso = toIsoDate(now.getFullYear(), now.getMonth(), now.getDate());
+
+    const cells = [];
+    for (let i = 0; i < mondayOffset; i += 1) {
+      cells.push(`<div class="hiring-day empty" aria-hidden="true"></div>`);
+    }
+
+    for (let day = 1; day <= daysInMonth; day += 1) {
+      const iso = toIsoDate(hiringYear, hiringMonth, day);
+      const entry = getDayEntry(iso);
+      const isToday = iso === todayIso;
+      const hasData = Boolean(hiringPlan[iso]);
+      const weekday = WEEKDAY_SHORT[new Date(hiringYear, hiringMonth, day).getDay()];
+      const neededVal = entry.needed || "";
+      const hiredVal = entry.hired || "";
+      cells.push(`
+        <div
+          class="hiring-day${isToday ? " is-today" : ""}${hasData ? " has-data" : ""}"
+          data-date="${iso}"
+          role="gridcell"
+        >
+          <div class="hiring-day-num" aria-label="${day} ${weekday}">
+            <span class="hiring-day-weekday">${weekday}</span>
+            ${day}
+          </div>
+          <div class="hiring-day-fields">
+            <div class="hiring-field">
+              <label for="hire-need-${iso}">Da assumere</label>
+              <input
+                id="hire-need-${iso}"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                data-date="${iso}"
+                data-field="needed"
+                value="${neededVal}"
+                placeholder="0"
+              />
+            </div>
+            <div class="hiring-field">
+              <label for="hire-done-${iso}">Assunti</label>
+              <input
+                id="hire-done-${iso}"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                data-date="${iso}"
+                data-field="hired"
+                value="${hiredVal}"
+                placeholder="0"
+              />
+            </div>
+          </div>
+        </div>`);
+    }
+
+    els.hiringGrid.innerHTML = cells.join("");
+    updateHiringSummary();
+    hiringInitialized = true;
+  }
+
+  function initHiringCalendar() {
+    if (hiringInitialized) {
+      renderHiringCalendar();
+      return;
+    }
+    renderHiringCalendar();
+  }
+
   function setView(next) {
     view = next;
     els.btnOverview.classList.toggle("active", view === "overview");
     els.btnDepartments.classList.toggle("active", view === "departments");
+    els.btnHiring.classList.toggle("active", view === "hiring");
     els.overviewView.classList.toggle("hidden", view !== "overview");
     els.departmentsView.classList.toggle("hidden", view !== "departments");
+    els.hiringView.classList.toggle("hidden", view !== "hiring");
     if (view === "overview") renderOverview();
-    else renderDeptGrid();
+    else if (view === "departments") renderDeptGrid();
+    else if (view === "hiring") initHiringCalendar();
   }
 
   function scrollToDetail() {
@@ -321,11 +531,43 @@
 
   els.btnOverview.addEventListener("click", () => setView("overview"));
   els.btnDepartments.addEventListener("click", () => setView("departments"));
+  els.btnHiring.addEventListener("click", () => setView("hiring"));
+
+  if (els.hiringPrevMonth) {
+    els.hiringPrevMonth.addEventListener("click", () => shiftHiringMonth(-1));
+  }
+  if (els.hiringNextMonth) {
+    els.hiringNextMonth.addEventListener("click", () => shiftHiringMonth(1));
+  }
+  if (els.hiringMonthInput) {
+    els.hiringMonthInput.addEventListener("change", () => {
+      const value = els.hiringMonthInput.value;
+      if (!value || !/^\d{4}-\d{2}$/.test(value)) return;
+      const [y, m] = value.split("-").map(Number);
+      hiringYear = y;
+      hiringMonth = m - 1;
+      renderHiringCalendar();
+    });
+  }
+  if (els.hiringGrid) {
+    els.hiringGrid.addEventListener("change", (e) => {
+      const input = e.target.closest("input[data-date][data-field]");
+      if (!input) return;
+      setDayField(input.getAttribute("data-date"), input.getAttribute("data-field"), input.value);
+      const n = parseNonNegInt(input.value);
+      input.value = n ? String(n) : "";
+    });
+    els.hiringGrid.addEventListener("input", (e) => {
+      const input = e.target.closest("input[data-date][data-field]");
+      if (!input) return;
+      setDayField(input.getAttribute("data-date"), input.getAttribute("data-field"), input.value);
+    });
+  }
 
   els.searchInput.addEventListener("input", (e) => {
     query = e.target.value.trim().toLowerCase();
     if (view === "overview") renderOverview();
-    else renderDeptGrid();
+    else if (view === "departments") renderDeptGrid();
   });
 
   renderHeader();

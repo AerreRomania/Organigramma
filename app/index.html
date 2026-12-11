@@ -24,11 +24,11 @@
         <p class="page-sub">Struttura organizzativa dei siti produttivi</p>
       </header>
 
-      <section class="site-block" id="siteEgito" aria-labelledby="siteEgitoTitle">
+      <section class="site-block" id="siteEgitto" aria-labelledby="siteEgittoTitle">
         <header class="site-header">
           <div class="brand-block">
             <p class="site-kicker">Sito produttivo</p>
-            <h2 class="brand-title" id="siteEgitoTitle">Egito</h2>
+            <h2 class="brand-title" id="siteEgittoTitle">Egitto</h2>
             <p class="brand-sub" id="brandSub">Struttura organizzativa produttiva</p>
           </div>
           <div class="header-stats">
@@ -52,12 +52,15 @@
               autocomplete="off"
             />
           </div>
-          <div class="view-toggle" role="tablist" aria-label="Vista Egito">
+          <div class="view-toggle" role="tablist" aria-label="Vista Egitto">
             <button type="button" class="active" data-view="overview" id="btnOverview">
               Panoramica
             </button>
             <button type="button" data-view="departments" id="btnDepartments">
               Reparti
+            </button>
+            <button type="button" data-view="hiring" id="btnHiring">
+              Piano di Assunzione
             </button>
           </div>
         </div>
@@ -68,19 +71,35 @@
           <div class="dept-grid" id="deptGrid"></div>
           <div id="detailPanel" class="detail-panel hidden"></div>
         </section>
-      </section>
 
-      <section
-        class="site-slot"
-        aria-label="Spazio riservato per un futuro sito produttivo"
-      >
-        <div class="site-slot-inner">
-          <p class="site-kicker">Sito produttivo</p>
-          <div class="site-slot-frame">
-            <span class="site-slot-mark" aria-hidden="true"></span>
-            <p class="site-slot-hint">Spazio riservato — in arrivo</p>
+        <section id="hiringView" class="hiring-panel hidden" aria-labelledby="hiringTitle">
+          <header class="hiring-header">
+            <div class="hiring-intro">
+              <p class="site-kicker">Egitto</p>
+              <h3 id="hiringTitle">Piano di Assunzione</h3>
+              <p class="hiring-hint">
+                Indica per ogni giorno quante persone servono e quante sono state assunte.
+              </p>
+            </div>
+            <div class="hiring-month-nav" role="group" aria-label="Navigazione mese">
+              <button type="button" class="hiring-nav-btn" id="hiringPrevMonth" aria-label="Mese precedente">
+                ‹
+              </button>
+              <label class="hiring-month-picker">
+                <span class="visually-hidden">Seleziona mese e anno</span>
+                <input type="month" id="hiringMonthInput" />
+              </label>
+              <button type="button" class="hiring-nav-btn" id="hiringNextMonth" aria-label="Mese successivo">
+                ›
+              </button>
+            </div>
+          </header>
+          <div class="hiring-summary" id="hiringSummary" aria-live="polite"></div>
+          <div class="hiring-weekdays" aria-hidden="true">
+            <span>Lun</span><span>Mar</span><span>Mer</span><span>Gio</span><span>Ven</span><span>Sab</span><span>Dom</span>
           </div>
-        </div>
+          <div class="hiring-grid" id="hiringGrid" role="grid" aria-labelledby="hiringTitle"></div>
+        </section>
       </section>
     </div>
 

@@ -2,8 +2,12 @@
 <html lang="it">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Organigramma Egito</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ebe4d7" />
+    <title>Organigramma</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -14,48 +18,69 @@
   </head>
   <body>
     <div class="app">
-      <header class="site-header">
-        <div class="brand-block">
-          <p class="eyebrow">New Only You · Egito</p>
-          <h1 class="brand-title" id="brandTitle">Organigramma Egito</h1>
-          <p class="brand-sub" id="brandSub">Struttura organizzativa produttiva</p>
-        </div>
-        <div class="header-stats">
-          <div class="stat-pill">
-            <span class="stat-value" id="statTotal">385</span>
-            <span class="stat-label">Persone</span>
-          </div>
-          <div class="stat-pill">
-            <span class="stat-value" id="statDepts">7</span>
-            <span class="stat-label">Reparti</span>
-          </div>
-        </div>
+      <header class="page-header">
+        <p class="eyebrow">New Only You</p>
+        <h1 class="page-title">Organigramma</h1>
+        <p class="page-sub">Struttura organizzativa dei siti produttivi</p>
       </header>
 
-      <div class="toolbar">
-        <div class="search-wrap">
-          <input
-            id="searchInput"
-            type="search"
-            placeholder="Cerca ruolo, reparto, nome…"
-            autocomplete="off"
-          />
-        </div>
-        <div class="view-toggle" role="tablist" aria-label="Vista">
-          <button type="button" class="active" data-view="overview" id="btnOverview">
-            Panoramica
-          </button>
-          <button type="button" data-view="departments" id="btnDepartments">
-            Reparti
-          </button>
-        </div>
-      </div>
+      <section class="site-block" id="siteEgito" aria-labelledby="siteEgitoTitle">
+        <header class="site-header">
+          <div class="brand-block">
+            <p class="site-kicker">Sito produttivo</p>
+            <h2 class="brand-title" id="siteEgitoTitle">Egito</h2>
+            <p class="brand-sub" id="brandSub">Struttura organizzativa produttiva</p>
+          </div>
+          <div class="header-stats">
+            <div class="stat-pill">
+              <span class="stat-value" id="statTotal">385</span>
+              <span class="stat-label">Persone</span>
+            </div>
+            <div class="stat-pill">
+              <span class="stat-value" id="statDepts">7</span>
+              <span class="stat-label">Reparti</span>
+            </div>
+          </div>
+        </header>
 
-      <section id="overviewView" class="overview-layout"></section>
+        <div class="toolbar">
+          <div class="search-wrap">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Cerca ruolo, reparto, nome…"
+              autocomplete="off"
+            />
+          </div>
+          <div class="view-toggle" role="tablist" aria-label="Vista Egito">
+            <button type="button" class="active" data-view="overview" id="btnOverview">
+              Panoramica
+            </button>
+            <button type="button" data-view="departments" id="btnDepartments">
+              Reparti
+            </button>
+          </div>
+        </div>
 
-      <section id="departmentsView" class="hidden">
-        <div class="dept-grid" id="deptGrid"></div>
-        <div id="detailPanel" class="detail-panel hidden"></div>
+        <section id="overviewView" class="overview-layout"></section>
+
+        <section id="departmentsView" class="hidden">
+          <div class="dept-grid" id="deptGrid"></div>
+          <div id="detailPanel" class="detail-panel hidden"></div>
+        </section>
+      </section>
+
+      <section
+        class="site-slot"
+        aria-label="Spazio riservato per un futuro sito produttivo"
+      >
+        <div class="site-slot-inner">
+          <p class="site-kicker">Sito produttivo</p>
+          <div class="site-slot-frame">
+            <span class="site-slot-mark" aria-hidden="true"></span>
+            <p class="site-slot-hint">Spazio riservato — in arrivo</p>
+          </div>
+        </div>
       </section>
     </div>
 

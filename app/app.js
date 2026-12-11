@@ -3,7 +3,7 @@
   const maxHeadcount = Math.max(...data.departments.map((d) => d.headcount));
 
   const els = {
-    brandTitle: document.getElementById("brandTitle"),
+    siteTitle: document.getElementById("siteEgitoTitle"),
     brandSub: document.getElementById("brandSub"),
     statTotal: document.getElementById("statTotal"),
     statDepts: document.getElementById("statDepts"),
@@ -55,7 +55,9 @@
   }
 
   function renderHeader() {
-    els.brandTitle.textContent = data.company;
+    if (els.siteTitle) {
+      els.siteTitle.textContent = data.siteName || data.company;
+    }
     els.brandSub.textContent = data.subtitle;
     els.statTotal.textContent = String(data.total);
     els.statDepts.textContent = String(data.departments.length);
@@ -284,10 +286,21 @@
     else renderDeptGrid();
   }
 
+  function scrollToDetail() {
+    requestAnimationFrame(() => {
+      els.detailPanel.scrollIntoView({
+        behavior: "smooth",
+        block: window.matchMedia("(max-width: 640px)").matches
+          ? "nearest"
+          : "start",
+      });
+    });
+  }
+
   function openDepartment(id) {
     activeDeptId = id;
     setView("departments");
-    els.detailPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    scrollToDetail();
   }
 
   document.addEventListener("click", (e) => {
@@ -295,6 +308,9 @@
     if (deptBtn) {
       activeDeptId = deptBtn.getAttribute("data-dept");
       renderDeptGrid();
+      if (window.matchMedia("(max-width: 640px)").matches) {
+        scrollToDetail();
+      }
       return;
     }
     const openBtn = e.target.closest("[data-open-dept]");

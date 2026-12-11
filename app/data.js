@@ -4,7 +4,8 @@
  * Struttura GLAES, Amministrazione, Manutenzione, Riepilogo
  */
 window.ORG_DATA = {
-  company: "Organigramma Egito",
+  siteName: "Egito",
+  company: "Egito",
   subtitle: "Struttura organizzativa produttiva",
   note: 'Il conteggio è senza reparto "Sartoria".',
   total: 385,
